@@ -1,0 +1,58 @@
+schema: spec-driven
+
+context: |
+  Tech stack: Grafana k6 (JavaScript ES modules).
+  Target test API: https://grafana.com
+  OpenSpec is installed locally. Always run CLI commands using `npx openspec`.
+  Complete every step of the skill workflow in full before stopping. Do not pause after creating a single file.
+  Follow modular k6 architecture separated by test type (smoke, load, stress, spike, soak):
+  - src/config/env.js (base URLs, shared environment config)
+  - src/config/thresholds.js (per-test-type k6 threshold profiles)
+  - src/services/<domain>.js (reusable API request builders)
+  - src/checks/<domain>.js (reusable k6 check helpers)
+  - tests/smoke/<name>.test.js (smoke test entrypoints)
+  - tests/load/<name>.test.js (load test entrypoints)
+  - tests/stress/<name>.test.js (stress test entrypoints)
+  - tests/spike/<name>.test.js (spike test entrypoints)
+
+rules:
+  proposal:
+    - Keep proposals under 150 words
+    - Explicitly state the test type (smoke, load, stress, or spike)
+  specs:
+    - Organize spec capabilities by test type (e.g., smoke-testing, load-testing, stress-testing)
+    - Write every requirement scenario strictly in Gherkin syntax (Given, When, Then, And)
+  tasks:
+    - Keep tasks short and atomic (1 file per task)
+
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

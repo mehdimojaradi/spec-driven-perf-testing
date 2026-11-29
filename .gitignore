@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# k6 test outputs & summaries
+summary.json
+*.out.json
+*.out.csv
+
+# Environment variables
+.env
+.env.local
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
