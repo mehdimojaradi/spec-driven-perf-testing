@@ -2,57 +2,38 @@ schema: spec-driven
 
 context: |
   Tech stack: Grafana k6 (JavaScript ES modules).
-  Target test API: https://grafana.com
+  Target API: https://grafana.com
   OpenSpec is installed locally. Always run CLI commands using `npx openspec`.
   Complete every step of the skill workflow in full before stopping. Do not pause after creating a single file.
   Follow modular k6 architecture separated by test type (smoke, load, stress, spike, soak):
   - src/config/env.js (base URLs, shared environment config)
-  - src/config/thresholds.js (per-test-type k6 threshold profiles)
+  - src/config/thresholds.js (tiered k6 thresholds: strict check/error-rate gates + realistic p95 budgets per test type)
   - src/services/<domain>.js (reusable API request builders)
   - src/checks/<domain>.js (reusable k6 check helpers)
-  - tests/smoke/<name>.test.js (smoke test entrypoints)
-  - tests/load/<name>.test.js (load test entrypoints)
-  - tests/stress/<name>.test.js (stress test entrypoints)
-  - tests/spike/<name>.test.js (spike test entrypoints)
+  - tests/<type>/<name>.test.js (test entrypoints per test type)
 
 rules:
   proposal:
-    - Keep proposals under 150 words
+    - Keep proposals under 100 words; use bullet points only
     - Explicitly state the test type (smoke, load, stress, or spike)
+  design:
+    - Keep design docs under 15 lines; omit boilerplate sections
   specs:
     - Organize spec capabilities by test type (e.g., smoke-testing, load-testing, stress-testing)
-    - Write every requirement scenario strictly in Gherkin syntax (Given, When, Then, And)
+    - Write concise Gherkin scenarios (Given, When, Then, And) with no extra commentary
   tasks:
-    - Keep tasks short and atomic (1 file per task)
+    - Max 6 atomic tasks per change; 1 short line per task
+    - Always include a final task to run `k6 run` and verify all thresholds pass
 
-
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
-
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
-
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+operations:
+  apply:
+    guidance:
+      - Ensure `reports/` directory exists and run `k6 run --summary-export=reports/report-<YYYYMMDD-HHMMSS>.json` on the test entrypoint before marking the final task complete
+      - If k6 fails due to a script or HTTP check error, fix the code and re-run until checks pass
+      - If k6 fails solely because external target server latency exceeded p95 under load, update the p95 threshold in both `src/config/thresholds.js` and the change spec to reflect observed capacity, re-run until exit code 0, and mark tasks complete
+      - Write a concise bullet-list interpretation of the passing report metrics and save it as `reports/interpret-<YYYYMMDD-HHMMSS>.md`
+      - Only check off `- [x]` after verifying k6 exits with code 0 and both report files exist
+  archive:
+    guidance:
+      - Verify all checkboxes in `tasks.md` are marked `- [x]` and a passing report exists in `reports/`
+      - Do NOT re-run k6 during archive; immediately archive the change and merge specs
